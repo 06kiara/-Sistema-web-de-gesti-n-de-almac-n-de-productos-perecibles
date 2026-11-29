@@ -9,7 +9,8 @@
 	<h2>Recepción y Control de Lotes</h2>
 	<p th:if="${mensaje}" th:text="${mensaje}" style="color: red"></p>
 	<p>
-		<a th:href="@{/lote/ingresar}">Registrar recepción de lote</a>
+		<a th:href="@{/lote/ingresar}">Registrar recepción de lote</a> |
+		<a th:href="@{/lote/vencidos}">Bloquear despacho de lotes vencidos</a>
 	</p>
 	<table border="1">
 		<caption>Listado de lotes</caption>
@@ -46,6 +47,8 @@
 					<!-- Atajo temporal hasta construir CU03/CU04/CU08 -->
 					<a th:if="${l.estado == 'RECIBIDO_PENDIENTE_INSPECCION'}"
 						th:href="@{/lote/aprobar/}+${l.id}">Pasar a inventario (temporal)</a>
+					<a th:if="${l.estado == 'VIGENTE' or l.estado == 'POR_VENCER' or l.estado == 'VENCIDO'}"
+						th:href="@{/lote/despachar/}+${l.id}">Despachar</a>
 				</td>
 			</tr>
 		</tbody>

@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8">
+<title>Bloquear despacho</title>
+<script type="text/javascript">
+	function confirmar() {
+		return confirm("¿Confirma cambiar los lotes seleccionados a VENCIDO y bloquear su despacho?");
+	}
+</script>
+</head>
+<body>
+	<div th:replace="~{fragments/menu :: menu}"></div>
+	<h2>Bloquear despacho de lotes vencidos</h2>
+	<p th:if="${mensaje}" th:text="${mensaje}" style="color: red"></p>
+	<p th:if="${#lists.isEmpty(lista_vencidos)}">No hay lotes vencidos por bloquear.</p>
+	<form th:unless="${#lists.isEmpty(lista_vencidos)}" th:action="@{/lote/bloquear}" method="post"
+		onsubmit="return confirmar()">
+		<table border="1">
+			<caption>Lotes vencidos</caption>
+			<thead>
+				<tr>
+					<th>Sel.</th>
+					<th>Producto</th>
+					<th>Lote</th>
+					<th>Cantidad</th>
+					<th>Vence</th>
+					<th>Estado actual</th>
+				</tr>
+			</thead>
+			<tbody>
+				<tr th:each="l:${lista_vencidos}">
+					<td><input type="checkbox" name="ids" th:value="${l.id}" /></td>
+					<td><span th:text="${l.producto}" /></td>
+					<td><span th:text="${l.numeroLote}" /></td>
+					<td><span th:text="${l.cantidadRecibida} + ' ' + ${l.unidad}" /></td>
+					<td><span th:text="${l.fechaVencimiento}" /></td>
+					<td><span th:text="${l.estado}" /></td>
+				</tr>
+			</tbody>
+		</table>
+		<p>
+			<input type="submit" value="Bloquear despacho" />
+		</p>
+	</form>
+</body>
+</html>

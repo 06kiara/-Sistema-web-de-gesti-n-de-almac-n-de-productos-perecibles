@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import com.upn.perecibles.dto.LoteDTO;
@@ -80,6 +81,46 @@ public class LoteController {
 		try {
 			service.aprobar(id);
 			ra.addFlashAttribute("mensaje", "Lote pasado a inventario (VIGENTE).");
+		} catch (IllegalStateException e) {
+			ra.addFlashAttribute("mensaje", e.getMessage());
+		}
+		return "redirect:/lote/listar";
+
+	}
+
+	@GetMapping("/vencidos")
+	public String vencidos(Model model) {
+
+		model.addAttribute("lista_vencidos", service.listarVencidos());
+		return "lote/vencidos";
+
+	}
+
+	@PostMapping("/bloquear")
+	public String bloquear(@RequestParam(name = "ids", required = false) List<Integer> ids,
+			RedirectAttributes ra) {
+
+		if (ids == null || ids.isEmpty()) {
+			ra.addFlashAttribute("mensaje", "Seleccione al menos un lote.");
+			return "redirect:/lote/vencidos";
+		}
+		try {
+			int[] r = service.bloquear(ids);
+			ra.addFlashAttribute("mensaje", r[0] + " lote(s) bloqueado(s) y marcado(s) VENCIDO."
+					+ (r[1] > 0 ? " " + r[1] + " ya estaba(n) VENCIDO y no se procesó(aron) de nuevo." : ""));
+		} catch (IllegalStateException e) {
+			ra.addFlashAttribute("mensaje", e.getMessage());
+		}
+		return "redirect:/lote/vencidos";
+
+	}
+
+	@GetMapping("/despachar/{id}")
+	public String despachar(@PathVariable("id") int id, RedirectAttributes ra) {
+
+		try {
+			service.despachar(id);
+			ra.addFlashAttribute("mensaje", "Despacho autorizado (simulación: aún no existe el módulo de despachos).");
 		} catch (IllegalStateException e) {
 			ra.addFlashAttribute("mensaje", e.getMessage());
 		}
