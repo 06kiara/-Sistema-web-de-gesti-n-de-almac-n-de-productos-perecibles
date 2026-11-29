@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8">
+<title>Alertas de Vencimiento</title>
+</head>
+<body>
+	<div th:replace="~{fragments/menu :: menu}"></div>
+	<h2>Alertas de Vencimiento</h2>
+	<p th:if="${mensaje}" th:text="${mensaje}" style="color: red"></p>
+	<form th:action="@{/alerta/generar}" method="post">
+		<input type="submit" value="Revisar vida útil y generar alertas" />
+	</form>
+	<form th:action="@{/alerta/listar}" method="get">
+		<label>Estado: </label>
+		<select name="estado">
+			<option value="">Todos</option>
+			<option value="PENDIENTE" th:selected="${f_estado == 'PENDIENTE'}">PENDIENTE</option>
+			<option value="ATENDIDA" th:selected="${f_estado == 'ATENDIDA'}">ATENDIDA</option>
+		</select>
+		<label>Criticidad: </label>
+		<select name="criticidad">
+			<option value="">Todas</option>
+			<option value="ALTA" th:selected="${f_criticidad == 'ALTA'}">ALTA</option>
+			<option value="MEDIA" th:selected="${f_criticidad == 'MEDIA'}">MEDIA</option>
+			<option value="BAJA" th:selected="${f_criticidad == 'BAJA'}">BAJA</option>
+		</select>
+		<input type="submit" value="Filtrar" />
+	</form>
+	<p th:if="${#lists.isEmpty(lista_alerta)}">No hay alertas para mostrar.</p>
+	<table border="1" th:unless="${#lists.isEmpty(lista_alerta)}">
+		<caption>Listado de alertas</caption>
+		<thead>
+			<tr>
+				<th>Id</th>
+				<th>Producto</th>
+				<th>Lote</th>
+				<th>Cantidad</th>
+				<th>Vence</th>
+				<th>Días restantes</th>
+				<th>Criticidad</th>
+				<th>Estado</th>
+				<th>Acción registrada</th>
+				<th>Opciones</th>
+			</tr>
+		</thead>
+		<tbody>
+			<tr th:each="a:${lista_alerta}">
+				<td><span th:text="${a.id}" /></td>
+				<td><span th:text="${a.producto}" /></td>
+				<td><span th:text="${a.numeroLote}" /></td>
+				<td><span th:text="${a.cantidad}" /></td>
+				<td><span th:text="${a.fechaVencimiento}" /></td>
+				<td><span th:text="${a.diasRestantes}" /></td>
+				<td><span th:text="${a.criticidad}" /></td>
+				<td><span th:text="${a.estado}" /></td>
+				<td><span th:text="${a.accion}" /></td>
+				<td>
+					<a th:if="${a.estado == 'PENDIENTE'}" th:href="@{/alerta/atender/}+${a.id}">Atender</a>
+				</td>
+			</tr>
+		</tbody>
+	</table>
+</body>
+</html>
