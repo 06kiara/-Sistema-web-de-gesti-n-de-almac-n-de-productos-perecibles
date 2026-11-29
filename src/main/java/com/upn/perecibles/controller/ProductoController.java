@@ -5,10 +5,13 @@ import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 
 import com.upn.perecibles.dto.ProductoDTO;
+import com.upn.perecibles.model.Producto;
 import com.upn.perecibles.service.ProductoService;
 
 @Controller
@@ -24,6 +27,24 @@ public class ProductoController {
 		List<ProductoDTO> lista = service.listar();
 		model.addAttribute("lista_producto", lista);
 		return "producto/index";
+
+	}
+
+	@GetMapping("/ingresar")
+	public String ingresar(Model model) {
+
+		Producto p = new Producto();
+		p.setUmbralDias(7);
+		model.addAttribute("producto", p);
+		return "producto/form-producto";
+
+	}
+
+	@PostMapping("/procesar")
+	public String procesar(@Validated Producto p) {
+
+		service.saveProducto(p);
+		return "redirect:/producto/listar";
 
 	}
 

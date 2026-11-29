@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8">
+<title>Gestión de Productos</title>
+</head>
+<body>
+	<div th:replace="~{fragments/menu :: menu}"></div>
+	<h2>Formulario de Ficha de Producto</h2>
+	<p> <a href="javascript:history.go(-1)">Regresar</a> </p>
+	<form id="f1" th:action="@{/producto/procesar}" th:object="${producto}" method="post">
+		<p>
+			<label>ID: </label> <input type="text" th:field="*{id}" readonly="readonly" />
+		</p>
+		<p>
+			<label>NOMBRE: </label> <input type="text" th:field="*{nombre}" required="required" />
+		</p>
+		<p>
+			<label>CATEGORÍA: </label> <input type="text" th:field="*{categoria}" />
+		</p>
+		<p>
+			<label>UNIDAD DE MEDIDA: </label> <input type="text" th:field="*{unidadMedida}" required="required" />
+		</p>
+		<p>
+			<label>UMBRAL POR VENCER (días): </label> <input type="number" min="1" th:field="*{umbralDias}" required="required" />
+		</p>
+		<p>
+			<input type="submit" value="Guardar" />
+		</p>
+	</form>
+</body>
+</html>

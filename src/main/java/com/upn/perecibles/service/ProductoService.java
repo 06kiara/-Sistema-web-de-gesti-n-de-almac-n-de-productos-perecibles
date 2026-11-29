@@ -19,6 +19,10 @@ public class ProductoService {
 		return repo.findAll().stream().map(this::toDTO).toList();
 	}
 
+	public void saveProducto(Producto p) {
+		repo.save(p);
+	}
+
 	private ProductoDTO toDTO(Producto p) {
 		ProductoDTO d = new ProductoDTO();
 		d.setId(p.getId());
