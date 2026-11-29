@@ -3,6 +3,7 @@ package com.upn.perecibles.controller;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.annotation.Validated;
@@ -10,6 +11,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import com.upn.perecibles.dto.ProductoDTO;
 import com.upn.perecibles.model.Producto;
@@ -54,6 +56,18 @@ public class ProductoController {
 	public String procesar(@Validated Producto p) {
 
 		service.saveProducto(p);
+		return "redirect:/producto/listar";
+
+	}
+
+	@GetMapping("/eliminar/{id}")
+	public String eliminar(@PathVariable("id") int id, RedirectAttributes ra) {
+
+		try {
+			service.deleteProducto(id);
+		} catch (DataIntegrityViolationException e) {
+			ra.addFlashAttribute("mensaje", "No se puede eliminar: el producto tiene lotes registrados.");
+		}
 		return "redirect:/producto/listar";
 
 	}

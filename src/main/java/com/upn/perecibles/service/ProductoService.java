@@ -27,6 +27,10 @@ public class ProductoService {
 		return repo.findById(id).orElseThrow();
 	}
 
+	public void deleteProducto(int id) {
+		repo.deleteById(id);
+	}
+
 	private ProductoDTO toDTO(Producto p) {
 		ProductoDTO d = new ProductoDTO();
 		d.setId(p.getId());
