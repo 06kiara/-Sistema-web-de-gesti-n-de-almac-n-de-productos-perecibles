@@ -7,6 +7,7 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 
@@ -35,6 +36,15 @@ public class ProductoController {
 
 		Producto p = new Producto();
 		p.setUmbralDias(7);
+		model.addAttribute("producto", p);
+		return "producto/form-producto";
+
+	}
+
+	@GetMapping("/modificar/{id}")
+	public String modificar(Model model, @PathVariable("id") int id) {
+
+		Producto p = service.getProducto(id);
 		model.addAttribute("producto", p);
 		return "producto/form-producto";
 

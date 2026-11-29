@@ -23,6 +23,10 @@ public class ProductoService {
 		repo.save(p);
 	}
 
+	public Producto getProducto(int id) {
+		return repo.findById(id).orElseThrow();
+	}
+
 	private ProductoDTO toDTO(Producto p) {
 		ProductoDTO d = new ProductoDTO();
 		d.setId(p.getId());

@@ -30,7 +30,7 @@
 				<td><span th:text="${p.unidadMedida}" /></td>
 				<td><span th:text="${p.umbralDias}" /></td>
 				<td>
-					<a href="#">Modificar</a>
+					<a th:href="@{/producto/modificar/}+${p.id}">Modificar</a>
 					<a href="#">Eliminar</a>
 				</td>
 			</tr>
