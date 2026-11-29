@@ -1,64 +1,97 @@
 <!DOCTYPE html>
-<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<html xmlns:th="http://www.thymeleaf.org">
 <head>
-<meta charset="UTF-8">
-<title>Gestión de Lotes</title>
+    <meta charset="UTF-8">
+    <title>Registrar Recepción de Lote</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body { background-color: #f4f4f9; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; margin: 0; }
+        .sidebar { background-color: #1a1a24; min-height: 100vh; color: white; padding-top: 20px; width: 250px; position: fixed; }
+        .sidebar a { color: #a0a0b0; text-decoration: none; display: block; padding: 15px 20px; font-weight: 500; }
+        .sidebar a:hover, .sidebar a.active { color: white; background-color: #2b2b36; border-left: 4px solid #ff4d4d; }
+        .content { margin-left: 250px; padding: 30px; }
+        .header-logo { text-align: right; margin-bottom: 20px; }
+        .header-logo img { max-height: 50px; }
+    </style>
 </head>
 <body>
-	<div th:replace="~{fragments/menu :: menu}"></div>
-	<h2>Registrar recepción de lote</h2>
-	<p> <a href="javascript:history.go(-1)">Regresar</a> </p>
-	<p th:if="${error}" th:text="${error}" style="color: red"></p>
-	<form id="f1" th:action="@{/lote/procesar}" th:object="${lote}" method="post">
-		<ul th:if="${#fields.hasErrors('*')}" style="color: red">
-			<li th:each="e : ${#fields.allErrors()}" th:text="${e}"></li>
-		</ul>
-		<p>
-			<label>GUÍA DE REMISIÓN: </label> <input type="text" th:field="*{guiaRemision}" required="required" />
-		</p>
-		<p>
-			<label>PROVEEDOR: </label>
-			<select th:field="*{proveedor.id}" required="required">
-				<option value="">-- Seleccione --</option>
-				<option th:each="pv:${proveedores}" th:value="${pv.id}" th:text="${pv.razonSocial}"></option>
-			</select>
-		</p>
-		<p>
-			<label>PRODUCTO: </label>
-			<select th:field="*{producto.id}" required="required">
-				<option value="">-- Seleccione --</option>
-				<option th:each="pr:${productos}" th:value="${pr.id}"
-					th:text="${pr.nombre} + ' (' + ${pr.unidadMedida} + ')'"></option>
-			</select>
-		</p>
-		<p>
-			<label>N.º DE LOTE: </label> <input type="text" th:field="*{numeroLote}" required="required" />
-		</p>
-		<p>
-			<label>CANTIDAD DECLARADA: </label> <input type="number" min="1" th:field="*{cantidadDeclarada}" required="required" />
-		</p>
-		<p>
-			<label>CANTIDAD RECIBIDA: </label> <input type="number" min="1" th:field="*{cantidadRecibida}" required="required" />
-		</p>
-		<p>
-			<label>UNIDAD DE MEDIDA: </label> <input type="text" th:field="*{unidad}" required="required" />
-		</p>
-		<p>
-			<label>FEC. PRODUCCIÓN: </label> <input type="date" th:field="*{fechaProduccion}" required="required" />
-		</p>
-		<p>
-			<label>FEC. VENCIMIENTO: </label> <input type="date" th:field="*{fechaVencimiento}" required="required" />
-		</p>
-		<p>
-			<label>OBSERVACIÓN: </label> <input type="text" th:field="*{observacion}" maxlength="200" />
-		</p>
-		<p>
-			<label>Recibir con observación si hay discrepancia: </label>
-			<input type="checkbox" th:field="*{aceptarConObservacion}" />
-		</p>
-		<p>
-			<input type="submit" value="Guardar" />
-		</p>
-	</form>
+
+    <div th:replace="~{fragments/menu :: menu}"></div>
+
+    <div class="content">
+        <div class="header-logo">
+            <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/c/c4/Logo_Plaza_Vea.svg/1200px-Logo_Plaza_Vea.svg.png" alt="Plaza Vea">
+        </div>
+
+        <div class="card shadow-sm border-0 mx-auto" style="max-width: 800px;">
+            <div class="card-body p-4">
+                <h2 class="text-center mb-4">REGISTRAR RECEPCIÓN DE LOTE</h2>
+                <p class="text-muted text-center mb-4">CUS05 - Verificar cantidad, unidad y generar solicitud de inspección.</p>
+
+                <form th:action="@{/lote/procesar}" th:object="${lote}" method="post">
+                    
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold">Proveedor</label>
+                            <select th:field="*{proveedor.id}" class="form-select" required>
+                                <option value="">Seleccione un proveedor...</option>
+                                <option th:each="prov : ${proveedores}" th:value="${prov.id}" th:text="${prov.razonSocial}"></option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold">Producto</label>
+                            <select th:field="*{producto.id}" class="form-select" required>
+                                <option value="">Seleccione un producto...</option>
+                                <option th:each="prod : ${productos}" th:value="${prod.id}" th:text="${prod.nombre}"></option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold">Guía de Remisión</label>
+                            <input type="text" th:field="*{guiaRemision}" class="form-control" placeholder="Ej: G-001-2026" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold">Número de Lote</label>
+                            <input type="text" th:field="*{numeroLote}" class="form-control" placeholder="Ej: LOTE-001" required>
+                        </div>
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col-md-4">
+                            <label class="form-label fw-bold">Cant. Declarada</label>
+                            <input type="number" th:field="*{cantidadDeclarada}" class="form-control" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-bold">Cant. Recibida</label>
+                            <input type="number" th:field="*{cantidadRecibida}" class="form-control" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-bold">Unidad de Medida</label>
+                            <input type="text" th:field="*{unidad}" class="form-control" placeholder="Ej: Cajas, Tarros" required>
+                        </div>
+                    </div>
+
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold">Fecha de Producción</label>
+                            <input type="date" th:field="*{fechaProduccion}" class="form-control" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold">Fecha de Vencimiento</label>
+                            <input type="date" th:field="*{fechaVencimiento}" class="form-control" required>
+                        </div>
+                    </div>
+
+                    <div class="d-flex justify-content-center mt-4">
+                        <button type="submit" class="btn btn-danger px-5 py-2 fw-bold">REGISTRAR LOTE</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>

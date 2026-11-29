@@ -1,57 +1,120 @@
 <!DOCTYPE html>
-<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<html xmlns:th="http://www.thymeleaf.org">
 <head>
-<meta charset="UTF-8">
-<title>Gestión de Lotes</title>
+    <meta charset="UTF-8">
+    <title>Gestión de Lotes - Plaza Vea</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body { background-color: #f4f4f9; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; margin: 0; }
+        .sidebar { background-color: #1a1a24; min-height: 100vh; color: white; padding-top: 20px; width: 250px; position: fixed; }
+        .sidebar a { color: #a0a0b0; text-decoration: none; display: block; padding: 15px 20px; font-weight: 500; }
+        .sidebar a:hover, .sidebar a.active { color: white; background-color: #2b2b36; border-left: 4px solid #ff4d4d; }
+        .content { margin-left: 250px; padding: 30px; }
+        .header-logo { text-align: right; margin-bottom: 20px; }
+        .header-logo img { max-height: 50px; }
+    </style>
 </head>
 <body>
-	<div th:replace="~{fragments/menu :: menu}"></div>
-	<h2>Recepción y Control de Lotes</h2>
-	<p th:if="${mensaje}" th:text="${mensaje}" style="color: red"></p>
-	<p>
-		<a th:href="@{/lote/ingresar}">Registrar recepción de lote</a> |
-		<a th:href="@{/lote/vencidos}">Bloquear despacho de lotes vencidos</a>
-	</p>
-	<table border="1">
-		<caption>Listado de lotes</caption>
-		<thead>
-			<tr>
-				<th>Id</th>
-				<th>Lote</th>
-				<th>Producto</th>
-				<th>Proveedor</th>
-				<th>Guía</th>
-				<th>Cantidad</th>
-				<th>Unidad</th>
-				<th>Vence</th>
-				<th>Días restantes</th>
-				<th>Estado</th>
-				<th>Observación</th>
-				<th>Opciones</th>
-			</tr>
-		</thead>
-		<tbody>
-			<tr th:each="l:${lista_lote}">
-				<td><span th:text="${l.id}" /></td>
-				<td><span th:text="${l.numeroLote}" /></td>
-				<td><span th:text="${l.producto}" /></td>
-				<td><span th:text="${l.proveedor}" /></td>
-				<td><span th:text="${l.guiaRemision}" /></td>
-				<td><span th:text="${l.cantidadRecibida}" /></td>
-				<td><span th:text="${l.unidad}" /></td>
-				<td><span th:text="${l.fechaVencimiento}" /></td>
-				<td><span th:text="${l.diasRestantes}" /></td>
-				<td><span th:text="${l.estado}" /></td>
-				<td><span th:text="${l.observacion}" /></td>
-				<td>
-					<!-- Atajo temporal hasta construir CU03/CU04/CU08 -->
-					<a th:if="${l.estado == 'RECIBIDO_PENDIENTE_INSPECCION'}"
-						th:href="@{/lote/aprobar/}+${l.id}">Pasar a inventario (temporal)</a>
-					<a th:if="${l.estado == 'VIGENTE' or l.estado == 'POR_VENCER' or l.estado == 'VENCIDO'}"
-						th:href="@{/lote/despachar/}+${l.id}">Despachar</a>
-				</td>
-			</tr>
-		</tbody>
-	</table>
+
+    <div th:replace="~{fragments/menu :: menu}"></div>
+
+    <div class="content">
+        <div class="header-logo">
+            <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/c/c4/Logo_Plaza_Vea.svg/1200px-Logo_Plaza_Vea.svg.png" alt="Plaza Vea">
+        </div>
+
+        <h2 class="text-center mb-4">PANEL DE CONTROL DE VENCIMIENTOS</h2>
+        
+        <div class="row text-center mb-5">
+            <div class="col-md-4">
+                <div class="card bg-success text-white p-3 shadow-sm border-0">
+                    <h5>LOTES VIGENTES: <span th:text="${lotesVigentes ?: 0}">0</span></h5>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card bg-warning text-dark p-3 shadow-sm border-0">
+                    <h5>POR VENCER: <span th:text="${lotesPorVencer ?: 0}">0</span></h5>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card bg-danger text-white p-3 shadow-sm border-0">
+                    <h5>VENCIDOS: <span th:text="${lotesVencidos ?: 0}">0</span></h5>
+                </div>
+            </div>
+        </div>
+
+        <h5 class="mb-3">Listado de lotes</h5>
+        
+        <div class="card shadow-sm border-0">
+            <div class="card-body p-0">
+                <table class="table table-hover mb-0">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>ID</th>
+                            <th>Lote</th>
+                            <th>Producto</th>
+                            <th>Proveedor</th>
+                            <th>Guía</th>
+                            <th>Cantidad</th>
+                            <th>Unidad</th>
+                            <th>Vencimiento</th>
+                            <th>Días restantes</th>
+                            <th>Estado</th>
+                            <th>Opciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="lote : ${lista_lote}">
+                            <td th:text="${lote.id}">1</td>
+                            <td th:text="${lote.numeroLote}">LOTE-001</td>
+                            <td th:text="${lote.producto.nombre}">Leche</td>
+                            <td th:text="${lote.proveedor.razonSocial}">Proveedor S.A.</td>
+                            <td th:text="${lote.guiaRemision}">G-123</td>
+                            <td th:text="${lote.cantidadRecibida}">100</td>
+                            <td th:text="${lote.unidad}">Cajas</td>
+                            <td th:text="${lote.fechaVencimiento}">2026-11-15</td>
+                            <td th:text="${lote.diasRestantes}">5</td>
+                            <td>
+                                <span class="badge bg-warning text-dark" th:if="${lote.estado == 'POR_VENCER'}">POR VENCER</span>
+                                <span class="badge bg-success" th:if="${lote.estado == 'VIGENTE'}">VIGENTE</span>
+                                <span class="badge bg-danger" th:if="${lote.estado == 'VENCIDO'}">VENCIDO</span>
+                                <span class="badge bg-secondary" th:if="${lote.estado == 'RECIBIDO_PENDIENTE_INSPECCION'}">PENDIENTE</span>
+                            </td>
+                            <td>
+                                <button type="button" class="btn btn-sm btn-danger" data-bs-toggle="modal" data-bs-target="#modalBloqueo">
+                                    Despachar
+                                </button>
+                            </td>
+                        </tr>
+                        <tr th:if="${lista_lote == null || lista_lote.empty}">
+                            <td colspan="11" class="text-center text-muted py-4">No hay lotes registrados.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="mt-4">
+            <a th:href="@{/lote/ingresar}" class="btn btn-primary">Registrar recepción de lote</a>
+            <a th:href="@{/lote/vencidos}" class="btn btn-outline-secondary">Bloquear despacho de lotes vencidos</a>
+        </div>
+    </div>
+
+    <div class="modal fade" id="modalBloqueo" tabindex="-1" aria-hidden="true">
+      <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content text-center border-0 shadow">
+          <div class="modal-body p-5">
+            <h4 class="text-danger mb-4 fw-bold">DESPACHO BLOQUEADO</h4>
+            <p class="mb-4">El lote <strong>LOTE-007</strong> del producto <strong>"Mantequilla Laive"</strong><br>
+               se encuentra VENCIDO.<br>
+               No se permite su salida del almacén.<br>
+               Genere un acta de merma.</p>
+            <button type="button" class="btn btn-danger px-4" data-bs-dismiss="modal">ENTENDIDO</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>

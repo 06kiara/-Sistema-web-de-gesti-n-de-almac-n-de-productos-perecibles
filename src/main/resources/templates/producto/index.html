@@ -1,51 +1,67 @@
 <!DOCTYPE html>
-<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<html xmlns:th="http://www.thymeleaf.org">
 <head>
-<meta charset="UTF-8">
-<title>Gestión de Productos</title>
-<script type="text/javascript">
-	function preguntar(id) {
-		if (confirm("¿Desea eliminar este registro?")) {
-			return true; // Permite seguir el enlace y hacer la redirección
-		} else {
-			return false; // Cancela la navegación
-		}
-	}
-</script>
+    <meta charset="UTF-8">
+    <title>Gestión de Productos - Plaza Vea</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body { background-color: #f4f4f9; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; margin: 0; }
+        .sidebar { background-color: #1a1a24; min-height: 100vh; color: white; padding-top: 20px; width: 250px; position: fixed; }
+        .sidebar a { color: #a0a0b0; text-decoration: none; display: block; padding: 15px 20px; font-weight: 500; }
+        .sidebar a:hover, .sidebar a.active { color: white; background-color: #2b2b36; border-left: 4px solid #ff4d4d; }
+        .content { margin-left: 250px; padding: 30px; }
+        .header-logo { text-align: right; margin-bottom: 20px; }
+        .header-logo img { max-height: 50px; }
+    </style>
 </head>
 <body>
-	<div th:replace="~{fragments/menu :: menu}"></div>
-	<h2>Fichas de Producto</h2>
-	<p th:if="${mensaje}" th:text="${mensaje}" style="color: red"></p>
-	<p>
-		<a th:href="@{/producto/ingresar}">Ingresar</a>
-	</p>
-	<table border="1">
-		<caption>Listado de productos</caption>
-		<thead>
-			<tr>
-				<th>Id</th>
-				<th>Nombre</th>
-				<th>Categoría</th>
-				<th>Unidad</th>
-				<th>Umbral (días)</th>
-				<th>Opciones</th>
-			</tr>
-		</thead>
-		<tbody>
-			<tr th:each="p:${lista_producto}">
-				<td><span th:text="${p.id}" /></td>
-				<td><span th:text="${p.nombre}" /></td>
-				<td><span th:text="${p.categoria}" /></td>
-				<td><span th:text="${p.unidadMedida}" /></td>
-				<td><span th:text="${p.umbralDias}" /></td>
-				<td>
-					<a th:href="@{/producto/modificar/}+${p.id}">Modificar</a>
-					<a th:href="@{/producto/eliminar/}+${p.id}"
-						onclick="return preguntar('[[${p.id}]]')">Eliminar</a>
-				</td>
-			</tr>
-		</tbody>
-	</table>
+
+    <div th:replace="~{fragments/menu :: menu}"></div>
+
+    <div class="content">
+        <div class="header-logo">
+            <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/c/c4/Logo_Plaza_Vea.svg/1200px-Logo_Plaza_Vea.svg.png" alt="Plaza Vea">
+        </div>
+
+        <h2 class="mb-4">Fichas de Producto (Catálogo)</h2>
+        <p class="text-muted">Asociado al CUS05: Los productos deben estar registrados y clasificados previamente.</p>
+
+        <div class="card shadow-sm border-0 mb-4">
+            <div class="card-body p-0">
+                <table class="table table-hover mb-0">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>ID</th>
+                            <th>Nombre</th>
+                            <th>Categoría</th>
+                            <th>Unidad</th>
+                            <th>Umbral (días)</th>
+                            <th>Opciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="prod : ${lista_productos}">
+                            <td th:text="${prod.id}">1</td>
+                            <td th:text="${prod.nombre}">Leche Evaporada</td>
+                            <td th:text="${prod.categoria}">Lácteos</td>
+                            <td th:text="${prod.unidadMedida}">Tarros</td>
+                            <td th:text="${prod.umbralDias}">5</td>
+                            <td>
+                                <a th:href="@{/producto/modificar/{id}(id=${prod.id})}" class="btn btn-sm btn-warning">Modificar</a>
+                                <a th:href="@{/producto/eliminar/{id}(id=${prod.id})}" class="btn btn-sm btn-danger" onclick="return confirm('¿Seguro que deseas eliminar este producto?');">Eliminar</a>
+                            </td>
+                        </tr>
+                        <tr th:if="${lista_productos == null || lista_productos.empty}">
+                            <td colspan="6" class="text-center text-muted py-4">No hay productos registrados.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <a th:href="@{/producto/ingresar}" class="btn btn-primary">Ingresar Nuevo Producto</a>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>
