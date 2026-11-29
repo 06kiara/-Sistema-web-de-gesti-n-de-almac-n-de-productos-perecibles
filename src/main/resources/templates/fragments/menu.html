@@ -1,13 +1,15 @@
 <!DOCTYPE html>
-<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<html xmlns:th="http://www.thymeleaf.org">
 <body>
-	<nav th:fragment="menu">
-		<a th:href="@{/producto}">Productos</a> |
-		<a th:href="@{/proveedor}">Proveedores</a> |
-		<a th:href="@{/lote}">Lotes</a> |
-		<a th:href="@{/alerta}">Alertas</a> |
-		<a th:href="@{/bitacora}">Bitácora</a>
-		<hr />
-	</nav>
+    <div th:fragment="menu">
+        <div class="sidebar">
+            <h5 class="text-center mb-4 mt-3 text-white">SISTEMA DE ALMACÉN</h5>
+            <a th:href="@{/producto}">PRODUCTOS</a>
+            <a th:href="@{/proveedor}">PROVEEDORES</a>
+            <a th:href="@{/lote}">RECEPCIÓN / INVENTARIO</a>
+            <a th:href="@{/alerta}">ALERTAS</a>
+            <a th:href="@{/bitacora}">BITÁCORA</a>
+        </div>
+    </div>
 </body>
 </html>
