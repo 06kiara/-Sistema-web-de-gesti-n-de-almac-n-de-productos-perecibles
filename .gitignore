@@ -1,0 +1,14 @@
+target/
+.mvn/wrapper/maven-wrapper.jar
+.settings/
+.classpath
+.project
+.factorypath
+.springBeans
+.sts4-cache/
+.idea/
+*.iml
+.vscode/
+*.log
+# Si pones tu clave real en application.properties NO la subas:
+# application-local.properties
