@@ -21,55 +21,45 @@ import com.upn.perecibles.service.ProductoService;
 @RequestMapping("/producto")
 public class ProductoController {
 
-	@Autowired
-	private ProductoService service;
+    @Autowired
+    private ProductoService service;
 
-	@GetMapping({"", "/", "/index", "/listar"})
-	public String index(Model model) {
+    @GetMapping({"", "/", "/index", "/listar"})
+    public String index(Model model) {
+        List<ProductoDTO> lista = service.listar();
+        // La variable se llama "lista_producto" (en singular)
+        model.addAttribute("lista_producto", lista);
+        return "producto/index";
+    }
 
-		List<ProductoDTO> lista = service.listar();
-		model.addAttribute("lista_producto", lista);
-		return "producto/index";
+    @GetMapping("/ingresar")
+    public String ingresar(Model model) {
+        Producto p = new Producto();
+        p.setUmbralDias(7);
+        model.addAttribute("producto", p);
+        return "producto/form-producto";
+    }
 
-	}
+    @GetMapping("/modificar/{id}")
+    public String modificar(Model model, @PathVariable("id") int id) {
+        Producto p = service.getProducto(id);
+        model.addAttribute("producto", p);
+        return "producto/form-producto";
+    }
 
-	@GetMapping("/ingresar")
-	public String ingresar(Model model) {
+    @PostMapping("/procesar")
+    public String procesar(@Validated Producto p) {
+        service.saveProducto(p);
+        return "redirect:/producto/listar";
+    }
 
-		Producto p = new Producto();
-		p.setUmbralDias(7);
-		model.addAttribute("producto", p);
-		return "producto/form-producto";
-
-	}
-
-	@GetMapping("/modificar/{id}")
-	public String modificar(Model model, @PathVariable("id") int id) {
-
-		Producto p = service.getProducto(id);
-		model.addAttribute("producto", p);
-		return "producto/form-producto";
-
-	}
-
-	@PostMapping("/procesar")
-	public String procesar(@Validated Producto p) {
-
-		service.saveProducto(p);
-		return "redirect:/producto/listar";
-
-	}
-
-	@GetMapping("/eliminar/{id}")
-	public String eliminar(@PathVariable("id") int id, RedirectAttributes ra) {
-
-		try {
-			service.deleteProducto(id);
-		} catch (DataIntegrityViolationException e) {
-			ra.addFlashAttribute("mensaje", "No se puede eliminar: el producto tiene lotes registrados.");
-		}
-		return "redirect:/producto/listar";
-
-	}
-
+    @GetMapping("/eliminar/{id}")
+    public String eliminar(@PathVariable("id") int id, RedirectAttributes ra) {
+        try {
+            service.deleteProducto(id);
+        } catch (DataIntegrityViolationException e) {
+            ra.addFlashAttribute("mensaje", "No se puede eliminar: el producto tiene lotes registrados.");
+        }
+        return "redirect:/producto/listar";
+    }
 }

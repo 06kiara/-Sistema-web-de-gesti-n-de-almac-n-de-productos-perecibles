@@ -12,6 +12,9 @@
         .content { margin-left: 250px; padding: 30px; }
         .header-logo { text-align: right; margin-bottom: 20px; }
         .header-logo img { max-height: 60px; }
+        
+        /* Efecto hover para las tarjetas de filtro */
+        .card-filtro:hover { opacity: 0.8; transform: scale(1.02); transition: 0.2s; }
     </style>
 </head>
 <body>
@@ -26,29 +29,34 @@
 
         <h2 class="text-center mb-4">PANEL DE CONTROL DE VENCIMIENTOS</h2>
         
+        <!-- Tarjetas con filtro -->
         <div class="row text-center mb-5">
             <div class="col-md-4">
-                <div class="card bg-success text-white p-3 shadow-sm border-0">
+                <div class="card bg-success text-white p-3 shadow-sm border-0 card-filtro" style="cursor: pointer;" onclick="filtrarLotes('VIGENTE')">
                     <h5>LOTES VIGENTES: <span th:text="${lotesVigentes ?: 0}">0</span></h5>
                 </div>
             </div>
             <div class="col-md-4">
-                <div class="card bg-warning text-dark p-3 shadow-sm border-0">
+                <div class="card bg-warning text-dark p-3 shadow-sm border-0 card-filtro" style="cursor: pointer;" onclick="filtrarLotes('POR_VENCER')">
                     <h5>POR VENCER: <span th:text="${lotesPorVencer ?: 0}">0</span></h5>
                 </div>
             </div>
             <div class="col-md-4">
-                <div class="card bg-danger text-white p-3 shadow-sm border-0">
+                <div class="card bg-danger text-white p-3 shadow-sm border-0 card-filtro" style="cursor: pointer;" onclick="filtrarLotes('VENCIDO')">
                     <h5>VENCIDOS: <span th:text="${lotesVencidos ?: 0}">0</span></h5>
                 </div>
             </div>
         </div>
 
-        <h5 class="mb-3">Listado de lotes</h5>
+        <!-- Título y botón para limpiar filtro -->
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h5 class="mb-0">Listado de lotes</h5>
+            <button class="btn btn-sm btn-outline-secondary" onclick="limpiarFiltro()">Mostrar Todos</button>
+        </div>
         
         <div class="card shadow-sm border-0">
             <div class="card-body p-0">
-                <table class="table table-hover mb-0">
+                <table class="table table-hover mb-0" id="tabla-lotes">
                     <thead class="table-dark">
                         <tr>
                             <th>ID</th>
@@ -68,8 +76,8 @@
                         <tr th:each="lote : ${lista_lote}">
                             <td th:text="${lote.id}">1</td>
                             <td th:text="${lote.numeroLote}">LOTE-001</td>
-                            <td th:text="${lote.producto.nombre}">Leche</td>
-                            <td th:text="${lote.proveedor.razonSocial}">Proveedor S.A.</td>
+                            <td th:text="${lote.producto}">Leche</td>
+                            <td th:text="${lote.proveedor}">Proveedor S.A.</td>
                             <td th:text="${lote.guiaRemision}">G-123</td>
                             <td th:text="${lote.cantidadRecibida}">100</td>
                             <td th:text="${lote.unidad}">Cajas</td>
@@ -82,9 +90,23 @@
                                 <span class="badge bg-secondary" th:if="${lote.estado == 'RECIBIDO_PENDIENTE_INSPECCION'}">PENDIENTE</span>
                             </td>
                             <td>
-                                <button type="button" class="btn btn-sm btn-danger" data-bs-toggle="modal" data-bs-target="#modalBloqueo">
+                                <!-- Si el lote está VENCIDO, muestra el botón que abre el modal -->
+                                <button th:if="${lote.estado == 'VENCIDO'}" 
+                                        type="button" 
+                                        class="btn btn-sm btn-danger" 
+                                        data-bs-toggle="modal" 
+                                        data-bs-target="#modalBloqueo"
+                                        th:attr="data-lote=${lote.numeroLote}, data-producto=${lote.producto}">
                                     Despachar
                                 </button>
+
+                                <!-- Si el lote NO está vencido (VIGENTE o POR_VENCER), permite el despacho real -->
+                                <a th:if="${lote.estado != 'VENCIDO'}" 
+                                   th:href="@{/lote/despachar/{id}(id=${lote.id})}" 
+                                   class="btn btn-sm btn-success"
+                                   onclick="return confirm('¿Está seguro de despachar este lote?');">
+                                    Despachar
+                                </a>
                             </td>
                         </tr>
                         <tr th:if="${lista_lote == null || lista_lote.empty}">
@@ -101,21 +123,63 @@
         </div>
     </div>
 
+    <!-- Modal de despacho bloqueado (con ID para hacerlo dinámico) -->
     <div class="modal fade" id="modalBloqueo" tabindex="-1" aria-hidden="true">
       <div class="modal-dialog modal-dialog-centered">
-        <div class="modal-content text-center border-0 shadow">
+        <div class="modal-content text-center border-0 shadow" style="border-radius: 15px;">
           <div class="modal-body p-5">
             <h4 class="text-danger mb-4 fw-bold">DESPACHO BLOQUEADO</h4>
-            <p class="mb-4">El lote <strong>LOTE-007</strong> del producto <strong>"Mantequilla Laive"</strong><br>
-               se encuentra VENCIDO.<br>
-               No se permite su salida del almacén.<br>
-               Genere un acta de merma.</p>
-            <button type="button" class="btn btn-danger px-4" data-bs-dismiss="modal">ENTENDIDO</button>
+            <p class="mb-4" style="font-size: 1.1rem; line-height: 1.6;">
+                El lote <strong id="modal-lote">LOTE-007</strong> del producto <strong id="modal-producto">"Mantequilla Laive"</strong><br>
+                se encuentra VENCIDO.<br>
+                No se permite su salida del almacén.<br>
+                Genere un acta de merma.
+            </p>
+            <button type="button" class="btn btn-danger px-5 py-2 fw-bold" data-bs-dismiss="modal" style="border-radius: 8px;">ENTENDIDO</button>
           </div>
         </div>
       </div>
     </div>
 
+    <!-- Scripts de Bootstrap y Lógica de Filtros -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // --- Lógica para los filtros de las tarjetas ---
+        function filtrarLotes(estadoBuscado) {
+            const filas = document.querySelectorAll('#tabla-lotes tbody tr');
+            filas.forEach(fila => {
+                if (fila.cells.length < 5) return; 
+                const celdaEstado = fila.cells[9];
+                if (celdaEstado) {
+                    if (celdaEstado.textContent.includes(estadoBuscado)) {
+                        fila.style.display = ''; // Mostrar
+                    } else {
+                        fila.style.display = 'none'; // Ocultar
+                    }
+                }
+            });
+        }
+
+        function limpiarFiltro() {
+            const filas = document.querySelectorAll('#tabla-lotes tbody tr');
+            filas.forEach(fila => {
+                fila.style.display = '';
+            });
+        }
+
+        // --- Lógica para que el modal muestre los datos correctos ---
+        var modalBloqueo = document.getElementById('modalBloqueo');
+        modalBloqueo.addEventListener('show.bs.modal', function (event) {
+            var button = event.relatedTarget; 
+            var lote = button.getAttribute('data-lote');
+            var producto = button.getAttribute('data-producto');
+            
+            var modalLote = modalBloqueo.querySelector('#modal-lote');
+            var modalProducto = modalBloqueo.querySelector('#modal-producto');
+            
+            modalLote.textContent = lote;
+            modalProducto.textContent = '"' + producto + '"';
+        });
+    </script>
 </body>
 </html>

@@ -12,15 +12,12 @@ import com.upn.perecibles.service.BitacoraService;
 @RequestMapping("/bitacora")
 public class BitacoraController {
 
-	@Autowired
-	private BitacoraService service;
+    @Autowired
+    private BitacoraService service;
 
-	@GetMapping({"", "/", "/index", "/listar"})
-	public String index(Model model) {
-
-		model.addAttribute("lista_bitacora", service.listar());
-		return "bitacora/index";
-
-	}
-
+    @GetMapping({"", "/", "/index", "/listar"})
+    public String index(Model model) {
+        model.addAttribute("lista_bitacora", service.listar());
+        return "bitacora/index";
+    }
 }

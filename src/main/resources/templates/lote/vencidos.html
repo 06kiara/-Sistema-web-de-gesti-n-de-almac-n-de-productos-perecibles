@@ -1,47 +1,80 @@
 <!DOCTYPE html>
-<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<html xmlns:th="http://www.thymeleaf.org">
 <head>
-<meta charset="UTF-8">
-<title>Bloquear despacho</title>
-<script type="text/javascript">
-	function confirmar() {
-		return confirm("¿Confirma cambiar los lotes seleccionados a VENCIDO y bloquear su despacho?");
-	}
-</script>
+    <meta charset="UTF-8">
+    <title>Bloquear Despacho - Plaza Vea</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body { background-color: #f4f4f9; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; margin: 0; }
+        .sidebar { background-color: #1a1a24; min-height: 100vh; color: white; padding-top: 20px; width: 250px; position: fixed; }
+        .sidebar a { color: #a0a0b0; text-decoration: none; display: block; padding: 15px 20px; font-weight: 500; }
+        .sidebar a:hover, .sidebar a.active { color: white; background-color: #2b2b36; border-left: 4px solid #ff4d4d; }
+        .content { margin-left: 250px; padding: 30px; }
+        .header-logo { text-align: right; margin-bottom: 20px; }
+        .header-logo img { max-height: 60px; }
+    </style>
 </head>
 <body>
-	<div th:replace="~{fragments/menu :: menu}"></div>
-	<h2>Bloquear despacho de lotes vencidos</h2>
-	<p th:if="${mensaje}" th:text="${mensaje}" style="color: red"></p>
-	<p th:if="${#lists.isEmpty(lista_vencidos)}">No hay lotes vencidos por bloquear.</p>
-	<form th:unless="${#lists.isEmpty(lista_vencidos)}" th:action="@{/lote/bloquear}" method="post"
-		onsubmit="return confirmar()">
-		<table border="1">
-			<caption>Lotes vencidos</caption>
-			<thead>
-				<tr>
-					<th>Sel.</th>
-					<th>Producto</th>
-					<th>Lote</th>
-					<th>Cantidad</th>
-					<th>Vence</th>
-					<th>Estado actual</th>
-				</tr>
-			</thead>
-			<tbody>
-				<tr th:each="l:${lista_vencidos}">
-					<td><input type="checkbox" name="ids" th:value="${l.id}" /></td>
-					<td><span th:text="${l.producto}" /></td>
-					<td><span th:text="${l.numeroLote}" /></td>
-					<td><span th:text="${l.cantidadRecibida} + ' ' + ${l.unidad}" /></td>
-					<td><span th:text="${l.fechaVencimiento}" /></td>
-					<td><span th:text="${l.estado}" /></td>
-				</tr>
-			</tbody>
-		</table>
-		<p>
-			<input type="submit" value="Bloquear despacho" />
-		</p>
-	</form>
+
+    <div th:replace="~{fragments/menu :: menu}"></div>
+
+    <div class="content">
+        <div class="header-logo">
+            <img src="/img/logo-upn.png" alt="Logo UPN">
+        </div>
+
+        <h2 class="mb-4">Bloquear despacho de lotes vencidos</h2>
+        <p class="text-muted">CUS13 - Seleccione los lotes vencidos para bloquear su salida del almacén.</p>
+
+        <!-- Mensaje si no hay lotes vencidos -->
+        <div th:if="${lista_vencidos == null || lista_vencidos.empty}" class="alert alert-info shadow-sm border-0">
+            <h5 class="mb-0">No hay lotes vencidos por bloquear.</h5>
+        </div>
+
+        <!-- Tabla de lotes vencidos (solo se muestra si hay datos) -->
+        <div th:if="${lista_vencidos != null && !lista_vencidos.empty}" class="card shadow-sm border-0">
+            <div class="card-body p-0">
+                <form th:action="@{/lote/bloquear}" method="post">
+                    <table class="table table-hover mb-0">
+                        <thead class="table-dark">
+                            <tr>
+                                <th style="width: 50px;">Sel.</th>
+                                <th>Producto</th>
+                                <th>Lote</th>
+                                <th>Cantidad</th>
+                                <th>Vencimiento</th>
+                                <th>Estado</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="lote : ${lista_vencidos}">
+                                <td>
+                                    <input type="checkbox" name="lotesSeleccionados" th:value="${lote.id}" class="form-check-input">
+                                </td>
+                                <td th:text="${lote.producto.nombre}">Leche</td>
+                                <td th:text="${lote.numeroLote}">LOTE-001</td>
+                                <td th:text="${lote.cantidadRecibida}">100</td>
+                                <td th:text="${lote.fechaVencimiento}">2026-11-15</td>
+                                <td>
+                                    <span class="badge bg-danger">VENCIDO</span>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <div class="p-3 bg-light border-top text-end">
+                        <button type="submit" class="btn btn-danger px-4" onclick="return confirm('¿Está seguro de bloquear el despacho de los lotes seleccionados?');">
+                            Bloquear despacho
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div class="mt-4">
+            <a th:href="@{/lote}" class="btn btn-outline-secondary">Volver al panel de control</a>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>
