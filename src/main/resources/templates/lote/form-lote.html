@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8">
+<title>Gestión de Lotes</title>
+</head>
+<body>
+	<div th:replace="~{fragments/menu :: menu}"></div>
+	<h2>Registrar recepción de lote</h2>
+	<p> <a href="javascript:history.go(-1)">Regresar</a> </p>
+	<p th:if="${error}" th:text="${error}" style="color: red"></p>
+	<form id="f1" th:action="@{/lote/procesar}" th:object="${lote}" method="post">
+		<ul th:if="${#fields.hasErrors('*')}" style="color: red">
+			<li th:each="e : ${#fields.allErrors()}" th:text="${e}"></li>
+		</ul>
+		<p>
+			<label>GUÍA DE REMISIÓN: </label> <input type="text" th:field="*{guiaRemision}" required="required" />
+		</p>
+		<p>
+			<label>PROVEEDOR: </label>
+			<select th:field="*{proveedor.id}" required="required">
+				<option value="">-- Seleccione --</option>
+				<option th:each="pv:${proveedores}" th:value="${pv.id}" th:text="${pv.razonSocial}"></option>
+			</select>
+		</p>
+		<p>
+			<label>PRODUCTO: </label>
+			<select th:field="*{producto.id}" required="required">
+				<option value="">-- Seleccione --</option>
+				<option th:each="pr:${productos}" th:value="${pr.id}"
+					th:text="${pr.nombre} + ' (' + ${pr.unidadMedida} + ')'"></option>
+			</select>
+		</p>
+		<p>
+			<label>N.º DE LOTE: </label> <input type="text" th:field="*{numeroLote}" required="required" />
+		</p>
+		<p>
+			<label>CANTIDAD DECLARADA: </label> <input type="number" min="1" th:field="*{cantidadDeclarada}" required="required" />
+		</p>
+		<p>
+			<label>CANTIDAD RECIBIDA: </label> <input type="number" min="1" th:field="*{cantidadRecibida}" required="required" />
+		</p>
+		<p>
+			<label>UNIDAD DE MEDIDA: </label> <input type="text" th:field="*{unidad}" required="required" />
+		</p>
+		<p>
+			<label>FEC. PRODUCCIÓN: </label> <input type="date" th:field="*{fechaProduccion}" required="required" />
+		</p>
+		<p>
+			<label>FEC. VENCIMIENTO: </label> <input type="date" th:field="*{fechaVencimiento}" required="required" />
+		</p>
+		<p>
+			<label>OBSERVACIÓN: </label> <input type="text" th:field="*{observacion}" maxlength="200" />
+		</p>
+		<p>
+			<label>Recibir con observación si hay discrepancia: </label>
+			<input type="checkbox" th:field="*{aceptarConObservacion}" />
+		</p>
+		<p>
+			<input type="submit" value="Guardar" />
+		</p>
+	</form>
+</body>
+</html>

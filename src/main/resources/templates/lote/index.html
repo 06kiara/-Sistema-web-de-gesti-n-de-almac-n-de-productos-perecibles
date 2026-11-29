@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8">
+<title>Gestión de Lotes</title>
+</head>
+<body>
+	<div th:replace="~{fragments/menu :: menu}"></div>
+	<h2>Recepción y Control de Lotes</h2>
+	<p th:if="${mensaje}" th:text="${mensaje}" style="color: red"></p>
+	<p>
+		<a th:href="@{/lote/ingresar}">Registrar recepción de lote</a>
+	</p>
+	<table border="1">
+		<caption>Listado de lotes</caption>
+		<thead>
+			<tr>
+				<th>Id</th>
+				<th>Lote</th>
+				<th>Producto</th>
+				<th>Proveedor</th>
+				<th>Guía</th>
+				<th>Cantidad</th>
+				<th>Unidad</th>
+				<th>Vence</th>
+				<th>Días restantes</th>
+				<th>Estado</th>
+				<th>Observación</th>
+				<th>Opciones</th>
+			</tr>
+		</thead>
+		<tbody>
+			<tr th:each="l:${lista_lote}">
+				<td><span th:text="${l.id}" /></td>
+				<td><span th:text="${l.numeroLote}" /></td>
+				<td><span th:text="${l.producto}" /></td>
+				<td><span th:text="${l.proveedor}" /></td>
+				<td><span th:text="${l.guiaRemision}" /></td>
+				<td><span th:text="${l.cantidadRecibida}" /></td>
+				<td><span th:text="${l.unidad}" /></td>
+				<td><span th:text="${l.fechaVencimiento}" /></td>
+				<td><span th:text="${l.diasRestantes}" /></td>
+				<td><span th:text="${l.estado}" /></td>
+				<td><span th:text="${l.observacion}" /></td>
+				<td>
+					<!-- Atajo temporal hasta construir CU03/CU04/CU08 -->
+					<a th:if="${l.estado == 'RECIBIDO_PENDIENTE_INSPECCION'}"
+						th:href="@{/lote/aprobar/}+${l.id}">Pasar a inventario (temporal)</a>
+				</td>
+			</tr>
+		</tbody>
+	</table>
+</body>
+</html>
