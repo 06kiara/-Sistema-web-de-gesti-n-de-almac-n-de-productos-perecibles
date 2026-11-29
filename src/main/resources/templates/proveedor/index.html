@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8">
+<title>Gestión de Proveedores</title>
+<script type="text/javascript">
+	function preguntar(id) {
+		return confirm("¿Desea eliminar este registro?");
+	}
+</script>
+</head>
+<body>
+	<div th:replace="~{fragments/menu :: menu}"></div>
+	<h2>Proveedores</h2>
+	<p th:if="${mensaje}" th:text="${mensaje}" style="color: red"></p>
+	<p>
+		<a th:href="@{/proveedor/ingresar}">Ingresar</a>
+	</p>
+	<table border="1">
+		<caption>Listado de proveedores</caption>
+		<thead>
+			<tr>
+				<th>Id</th>
+				<th>Razón social</th>
+				<th>RUC</th>
+				<th>Teléfono</th>
+				<th>Opciones</th>
+			</tr>
+		</thead>
+		<tbody>
+			<tr th:each="p:${lista_proveedor}">
+				<td><span th:text="${p.id}" /></td>
+				<td><span th:text="${p.razonSocial}" /></td>
+				<td><span th:text="${p.ruc}" /></td>
+				<td><span th:text="${p.telefono}" /></td>
+				<td>
+					<a th:href="@{/proveedor/modificar/}+${p.id}">Modificar</a>
+					<a th:href="@{/proveedor/eliminar/}+${p.id}"
+						onclick="return preguntar('[[${p.id}]]')">Eliminar</a>
+				</td>
+			</tr>
+		</tbody>
+	</table>
+</body>
+</html>
