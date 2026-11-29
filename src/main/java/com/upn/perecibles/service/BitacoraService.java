@@ -1,10 +1,13 @@
 package com.upn.perecibles.service;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
+import com.upn.perecibles.dto.BitacoraDTO;
 import com.upn.perecibles.model.BitacoraCicloVida;
 import com.upn.perecibles.model.EstadoLote;
 import com.upn.perecibles.model.Lote;
@@ -28,6 +31,20 @@ public class BitacoraService {
 		b.setFechaHora(LocalDateTime.now());
 		b.setUsuario(USUARIO_DEMO);
 		repo.save(b);
+	}
+
+	@Transactional(readOnly = true)
+	public List<BitacoraDTO> listar() {
+		return repo.findAllByOrderByIdDesc().stream().map(b -> {
+			BitacoraDTO d = new BitacoraDTO();
+			d.setId(b.getId());
+			d.setNumeroLote(b.getLote().getNumeroLote());
+			d.setEstadoAnterior(b.getEstadoAnterior());
+			d.setEstadoNuevo(b.getEstadoNuevo());
+			d.setFechaHora(b.getFechaHora());
+			d.setUsuario(b.getUsuario());
+			return d;
+		}).toList();
 	}
 
 }
