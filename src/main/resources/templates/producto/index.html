@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8">
+<title>Gestión de Productos</title>
+</head>
+<body>
+	<div th:replace="~{fragments/menu :: menu}"></div>
+	<h2>Fichas de Producto</h2>
+	<p>
+		<a href="#">Ingresar</a>
+	</p>
+	<table border="1">
+		<caption>Listado de productos</caption>
+		<thead>
+			<tr>
+				<th>Id</th>
+				<th>Nombre</th>
+				<th>Categoría</th>
+				<th>Unidad</th>
+				<th>Umbral (días)</th>
+				<th>Opciones</th>
+			</tr>
+		</thead>
+		<tbody>
+			<tr th:each="p:${lista_producto}">
+				<td><span th:text="${p.id}" /></td>
+				<td><span th:text="${p.nombre}" /></td>
+				<td><span th:text="${p.categoria}" /></td>
+				<td><span th:text="${p.unidadMedida}" /></td>
+				<td><span th:text="${p.umbralDias}" /></td>
+				<td>
+					<a href="#">Modificar</a>
+					<a href="#">Eliminar</a>
+				</td>
+			</tr>
+		</tbody>
+	</table>
+</body>
+</html>
