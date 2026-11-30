@@ -39,6 +39,12 @@ public class LoteService {
 	@Transactional
 	public void saveLote(Lote l) {
 
+		// --- NUEVA VALIDACIÓN PARA EVITAR DUPLICADOS ---
+		if (repo.existsByNumeroLote(l.getNumeroLote())) {
+			throw new IllegalArgumentException("El número de lote " + l.getNumeroLote() + " ya está registrado en el sistema.");
+		}
+		// -----------------------------------------------
+
 		if (l.getProducto() == null || l.getProducto().getId() == null)
 			throw new IllegalArgumentException("Seleccione el producto.");
 		if (l.getProveedor() == null || l.getProveedor().getId() == null)

@@ -11,7 +11,7 @@
         .sidebar a:hover, .sidebar a.active { color: white; background-color: #2b2b36; border-left: 4px solid #ff4d4d; }
         .content { margin-left: 250px; padding: 30px; }
         .header-logo { text-align: right; margin-bottom: 20px; }
-        .header-logo img { max-height: 50px; }
+        .header-logo img { max-height: 60px; }
     </style>
 </head>
 <body>
@@ -20,7 +20,7 @@
 
     <div class="content">
         <div class="header-logo">
-			<img src="/img/logo-upn.png" alt="Logo UPN" style="max-height: 60px;">
+            <img src="/img/logo-upn.png" alt="Logo UPN">
         </div>
 
         <h2 class="mb-4">Gestión de Proveedores</h2>
@@ -38,7 +38,8 @@
                         </tr>
                     </thead>
                     <tbody>
-                        <tr th:each="prov : ${lista_proveedores}">
+                        <!-- CORREGIDO: lista_proveedor (sin "s") -->
+                        <tr th:each="prov : ${lista_proveedor}">
                             <td th:text="${prov.id}">1</td>
                             <td th:text="${prov.razonSocial}">Proveedor S.A.</td>
                             <td th:text="${prov.ruc}">12345678901</td>
@@ -48,7 +49,8 @@
                                 <a th:href="@{/proveedor/eliminar/{id}(id=${prov.id})}" class="btn btn-sm btn-danger" onclick="return confirm('¿Seguro que deseas eliminar este proveedor?');">Eliminar</a>
                             </td>
                         </tr>
-                        <tr th:if="${lista_proveedores == null || lista_proveedores.empty}">
+                        <!-- También corregimos el th:if -->
+                        <tr th:if="${lista_proveedor == null || lista_proveedor.empty}">
                             <td colspan="5" class="text-center text-muted py-4">No hay proveedores registrados.</td>
                         </tr>
                     </tbody>

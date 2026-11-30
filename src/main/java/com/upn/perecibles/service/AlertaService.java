@@ -61,11 +61,22 @@ public class AlertaService {
 		return "BAJA";
 	}
 
+	/**
+	 * CORREGIDO: Filtro a prueba de balas.
+	 * Si el estado es "TODOS" o nulo, muestra todo.
+	 * Si el estado es "PENDIENTE" o "ATENDIDA", filtra por ese valor exacto.
+	 */
 	@Transactional(readOnly = true)
 	public List<AlertaDTO> listar(String estado, String criticidad) {
 		return repo.findAllByOrderByFechaGeneracionDesc().stream()
-				.filter(a -> estado == null || estado.isBlank() || a.getEstado().equals(estado))
-				.filter(a -> criticidad == null || criticidad.isBlank() || a.getCriticidad().equals(criticidad))
+				.filter(a -> {
+					if (estado == null || estado.isBlank() || estado.equalsIgnoreCase("TODOS")) return true;
+					return a.getEstado().trim().equalsIgnoreCase(estado.trim());
+				})
+				.filter(a -> {
+					if (criticidad == null || criticidad.isBlank() || criticidad.equalsIgnoreCase("TODAS")) return true;
+					return a.getCriticidad().trim().equalsIgnoreCase(criticidad.trim());
+				})
 				.map(this::toDTO).toList();
 	}
 

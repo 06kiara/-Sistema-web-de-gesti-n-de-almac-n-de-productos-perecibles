@@ -11,7 +11,7 @@
         .sidebar a:hover, .sidebar a.active { color: white; background-color: #2b2b36; border-left: 4px solid #ff4d4d; }
         .content { margin-left: 250px; padding: 30px; }
         .header-logo { text-align: right; margin-bottom: 20px; }
-        .header-logo img { max-height: 50px; }
+        .header-logo img { max-height: 60px; }
     </style>
 </head>
 <body>
@@ -20,34 +20,34 @@
 
     <div class="content">
         <div class="header-logo">
-			<img src="/img/logo-upn.png" alt="Logo UPN" style="max-height: 60px;">
+            <img src="/img/logo-upn.png" alt="Logo UPN">
         </div>
 
         <h2 class="mb-4">Alertas de Vencimiento</h2>
         
-        <!-- Botones de Acción y Filtros -->
         <div class="card shadow-sm border-0 mb-4">
             <div class="card-body">
                 <form th:action="@{/alerta/generar}" method="post" class="d-inline">
                     <button type="submit" class="btn btn-danger mb-3">Revisar vida útil y generar alertas</button>
                 </form>
                 
-                <form th:action="@{/alerta}" method="get" class="row g-3 align-items-end">
+                <form th:action="@{/alerta/listar}" method="get" class="row g-3 align-items-end">
                     <div class="col-auto">
                         <label class="form-label fw-bold">Estado</label>
                         <select name="estado" class="form-select">
-                            <option value="TODOS">Todos</option>
-                            <option value="PENDIENTE">Pendientes</option>
-                            <option value="ATENDIDA">Atendidas</option>
+                            <option value="TODOS" th:selected="${f_estado == 'TODOS' || f_estado == null}">Todos</option>
+                            <option value="PENDIENTE" th:selected="${f_estado == 'PENDIENTE'}">Pendientes</option>
+                            <option value="ATENDIDA" th:selected="${f_estado == 'ATENDIDA'}">Atendidas</option>
                         </select>
                     </div>
+                    <!-- CAMBIADO: Criticidad -> Urgencia -->
                     <div class="col-auto">
-                        <label class="form-label fw-bold">Criticidad</label>
+                        <label class="form-label fw-bold">Urgencia</label>
                         <select name="criticidad" class="form-select">
-                            <option value="TODAS">Todas</option>
-                            <option value="ALTA">Alta</option>
-                            <option value="MEDIA">Media</option>
-                            <option value="BAJA">Baja</option>
+                            <option value="TODAS" th:selected="${f_criticidad == 'TODAS' || f_criticidad == null}">Todas</option>
+                            <option value="ALTA" th:selected="${f_criticidad == 'ALTA'}">Alta</option>
+                            <option value="MEDIA" th:selected="${f_criticidad == 'MEDIA'}">Media</option>
+                            <option value="BAJA" th:selected="${f_criticidad == 'BAJA'}">Baja</option>
                         </select>
                     </div>
                     <div class="col-auto">
@@ -57,7 +57,6 @@
             </div>
         </div>
 
-        <!-- Tabla de Alertas -->
         <div class="card shadow-sm border-0">
             <div class="card-body p-0">
                 <table class="table table-hover mb-0">
@@ -66,19 +65,20 @@
                             <th>ID</th>
                             <th>Lote</th>
                             <th>Producto</th>
-                            <th>Criticidad</th>
+                            <!-- CAMBIADO: Criticidad -> Urgencia -->
+                            <th>Urgencia</th>
                             <th>Estado</th>
                             <th>Mensaje</th>
                             <th>Opciones</th>
                         </tr>
                     </thead>
                     <tbody>
-                        <!-- Usamos la lista de alertas que envía tu controlador -->
-                        <tr th:each="alerta : ${lista_alertas}">
+                        <tr th:each="alerta : ${lista_alerta}">
                             <td th:text="${alerta.id}">1</td>
-                            <td th:text="${alerta.lote.numeroLote}">LOTE-001</td>
-                            <td th:text="${alerta.lote.producto.nombre}">Leche</td>
+                            <td th:text="${alerta.numeroLote}">LOTE-001</td>
+                            <td th:text="${alerta.producto}">Leche</td>
                             <td>
+                                <!-- Los colores se mantienen para que se vea bien (Rojo, Amarillo, Azul) -->
                                 <span class="badge bg-danger" th:if="${alerta.criticidad == 'ALTA'}">ALTA</span>
                                 <span class="badge bg-warning text-dark" th:if="${alerta.criticidad == 'MEDIA'}">MEDIA</span>
                                 <span class="badge bg-info text-dark" th:if="${alerta.criticidad == 'BAJA'}">BAJA</span>
@@ -87,15 +87,13 @@
                                 <span class="badge bg-secondary" th:if="${alerta.estado == 'PENDIENTE'}">PENDIENTE</span>
                                 <span class="badge bg-success" th:if="${alerta.estado == 'ATENDIDA'}">ATENDIDA</span>
                             </td>
-                            <td th:text="${alerta.accion}">Priorizar salida</td>
+                            <td th:text="${alerta.accion != null ? alerta.accion : 'Sin acción registrada'}">Sin acción</td>
                             <td>
-                                <!-- Si está pendiente, mostramos el botón para atender -->
                                 <a th:if="${alerta.estado == 'PENDIENTE'}" th:href="@{/alerta/atender/{id}(id=${alerta.id})}" class="btn btn-sm btn-success">Atender</a>
                                 <span th:if="${alerta.estado == 'ATENDIDA'}" class="text-muted">Atendida</span>
                             </td>
                         </tr>
-                        <!-- Mensaje si no hay alertas -->
-                        <tr th:if="${lista_alertas == null || lista_alertas.empty}">
+                        <tr th:if="${lista_alerta == null || lista_alerta.empty}">
                             <td colspan="7" class="text-center text-muted py-4">No hay alertas para mostrar.</td>
                         </tr>
                     </tbody>

@@ -9,6 +9,9 @@ import com.upn.perecibles.model.Lote;
 
 public interface LoteRepository extends JpaRepository<Lote, Integer> {
 
-	List<Lote> findByEstado(EstadoLote estado);
+    List<Lote> findByEstado(EstadoLote estado);
+    
+    // Esta es la nueva línea que evita los lotes duplicados
+    boolean existsByNumeroLote(String numeroLote);
 
 }

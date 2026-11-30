@@ -51,7 +51,8 @@
                                 <td>
                                     <input type="checkbox" name="lotesSeleccionados" th:value="${lote.id}" class="form-check-input">
                                 </td>
-                                <td th:text="${lote.producto.nombre}">Leche</td>
+                                <!-- AQUÍ ESTÁ LA CORRECCIÓN: lote.producto sin el .nombre -->
+                                <td th:text="${lote.producto}">Leche</td>
                                 <td th:text="${lote.numeroLote}">LOTE-001</td>
                                 <td th:text="${lote.cantidadRecibida}">100</td>
                                 <td th:text="${lote.fechaVencimiento}">2026-11-15</td>
